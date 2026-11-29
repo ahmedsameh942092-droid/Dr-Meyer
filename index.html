@@ -591,7 +591,7 @@
       <div class="hero-buttons">
         <a href="https://wa.me/201201924162?text=%D8%A7%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%8C%20%D9%85%D8%B9%20%D8%AF%D9%83%D8%AA%D9%88%D8%B1%20%D9%85%D8%A7%D9%8A%D8%B1" target="_blank" class="btn-book">
           <i class="fa-brands fa-whatsapp"></i>
-تواصل عبر الواتساب
+          تواصل عبر الوتساب
         </a>
 
         <a href="https://ipn.eg/S/mayer11/instapay/1RFFpz" target="_blank" class="btn-book btn-instapay">
@@ -655,7 +655,6 @@
     </div>
   </section>
 
-  
   <section id="services" class="services-section section-padding">
     <div class="container">
       <div class="section-header">
@@ -710,7 +709,6 @@
     </div>
   </section>
 
-  
   <section id="reviews" class="reviews-section section-padding">
     <div class="container">
       <div class="section-header">
@@ -720,6 +718,10 @@
           آراء وتعليقات المرضى حول المتابعة والاهتمام وتحسن الحالة خلال الجلسات.
         </p>
       </div>
+
+      <!-- الحاوية التي كانت ناقصة -->
+      <div id="reviewsList" class="reviews-grid"></div>
+
       <div class="comment-box">
         <h3>أضف تعليقك أو رأيك</h3>
         <form id="commentForm">
@@ -741,15 +743,9 @@
   <script>
     const commentForm = document.getElementById('commentForm');
     const reviewsList = document.getElementById('reviewsList');
+    const STORAGE_KEY = 'dr_mayer_reviews_v1';
 
-    commentForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      const name = document.getElementById('patientNameInput').value.trim();
-      const comment = document.getElementById('patientCommentInput').value.trim();
-
-      if (!name || !comment) return;
-
+    function createReviewCard(name, comment) {
       const card = document.createElement('div');
       card.className = 'review-card';
 
@@ -762,7 +758,12 @@
 
       const starsSpan = document.createElement('span');
       starsSpan.className = 'stars';
-      starsSpan.innerHTML = '<i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>';
+      starsSpan.innerHTML =
+        '<i class="fa-solid fa-star"></i>' +
+        '<i class="fa-solid fa-star"></i>' +
+        '<i class="fa-solid fa-star"></i>' +
+        '<i class="fa-solid fa-star"></i>' +
+        '<i class="fa-solid fa-star"></i>';
 
       const textP = document.createElement('p');
       textP.className = 'review-text';
@@ -773,7 +774,43 @@
       card.appendChild(header);
       card.appendChild(textP);
 
+      return card;
+    }
+
+    function loadSavedReviews() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        saved.forEach((item) => {
+          reviewsList.appendChild(createReviewCard(item.name, item.comment));
+        });
+      } catch (err) {
+        console.error('تعذر قراءة التعليقات المحفوظة:', err);
+      }
+    }
+
+    function saveReview(name, comment) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        saved.unshift({ name, comment });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (err) {
+        console.error('تعذر حفظ التعليق:', err);
+      }
+    }
+
+    loadSavedReviews();
+
+    commentForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('patientNameInput').value.trim();
+      const comment = document.getElementById('patientCommentInput').value.trim();
+
+      if (!name || !comment) return;
+
+      const card = createReviewCard(name, comment);
       reviewsList.prepend(card);
+      saveReview(name, comment);
       commentForm.reset();
     });
   </script>
