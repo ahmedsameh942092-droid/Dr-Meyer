@@ -474,8 +474,19 @@
       font-weight: 700;
       color: #0f172a;
       font-size: 16px;
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 4px;
+    }
+
+    .own-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0077b6;
+      background-color: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 50px;
     }
 
     .stars {
@@ -748,7 +759,7 @@
     <div class="nav-container">
 
       <a href="#" class="logo">
-        <img class="logo-icon" src="./IMG-20261120-WA0000.jpg" alt="د. ماير أشرف">
+        <img class="logo-icon" src="https://ahmedsameh942092-droid.github.io/Dr-Meyer/IMG-20261120-WA0000.jpg" alt="د. ماير أشرف">
         <div class="logo-text">
           <span class="dr-name">د. ماير أشرف</span>
           <span class="dr-specialty">علاج طبيعي</span>
@@ -817,7 +828,7 @@
 
       <div class="about-grid">
         <div class="about-card-img">
-          <img src="IMG-20261120-WA0000.jpg" alt="د. ماير أشرف">
+          <img src="https://ahmedsameh942092-droid.github.io/Dr-Meyer/IMG-20261120-WA0000.jpg" alt="د. ماير أشرف">
           <h3 style="color: #023e8a; font-size: 20px; font-weight: 800;">د. ماير أشرف</h3>
           <p style="color: #475569; font-size: 14px; font-weight: 600;">علاج طبيعي وتأهيل حركي وإصابات</p>
         </div>
@@ -918,7 +929,7 @@
       </div>
 
       <div class="reviews-toolbar">
-        <span id="supervisorStatus" class="supervisor-status">وضع الزائر العادي</span>
+        <span id="supervisorStatus" class="supervisor-status">يمكنك تعديل وحذف تعليقاتك الخاصة من هذا الجهاز</span>
         <button type="button" id="supervisorBtn" class="btn-supervisor">
           <i class="fa-solid fa-user-shield"></i>
           للمشرف فقط
@@ -931,7 +942,7 @@
         <h3>أضف تعليقك أو رأيك</h3>
         <form id="commentForm">
           <div class="form-group">
-            <input type="text" id="patientNameInput" class="form-control" placeholder="اكتب اسمك" required>
+            <input type="text" id="patientNameInput" class="form-control" placeholder="اكتب اسمك (مثال: ماير اشرف)" required>
           </div>
 
           <div class="rating-picker">
@@ -960,7 +971,9 @@
 
   <script>
     const SUPERVISOR_CODE = 'Ahmed sameh.html';
-    const REVIEWS_KEY = 'dr_mayer_reviews_v2';
+    const REVIEWS_KEY = 'dr_mayer_reviews_v3';
+    const MY_REVIEWS_KEY = 'dr_mayer_my_review_ids_v1';
+    const DEVICE_ID_KEY = 'dr_mayer_device_id_v1';
     const SUPERVISOR_KEY = 'dr_mayer_supervisor_unlocked';
 
     const commentForm = document.getElementById('commentForm');
@@ -972,6 +985,43 @@
 
     let selectedRating = 5;
     let isSupervisor = sessionStorage.getItem(SUPERVISOR_KEY) === 'true';
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    }
+
+    const currentDeviceId = getDeviceId();
+
+    function getMyReviewIds() {
+      try {
+        return JSON.parse(localStorage.getItem(MY_REVIEWS_KEY) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function addMyReviewId(reviewId) {
+      const ids = getMyReviewIds();
+      if (!ids.includes(reviewId)) {
+        ids.push(reviewId);
+        localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+      }
+    }
+
+    function removeMyReviewId(reviewId) {
+      const ids = getMyReviewIds().filter((id) => id !== reviewId);
+      localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+    }
+
+    function isOwnReview(item) {
+      const myIds = getMyReviewIds();
+      return item.authorDeviceId === currentDeviceId || myIds.includes(item.id);
+    }
 
     function updateStarPickerUI(rating) {
       selectedRating = rating;
@@ -1033,12 +1083,12 @@
         supervisorBtn.classList.add('unlocked');
         supervisorBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> خروج من وضع المشرف';
         supervisorStatus.classList.add('active');
-        supervisorStatus.textContent = 'وضع المشرف مفعل — يمكنك تعديل وحذف أي تعليق';
+        supervisorStatus.textContent = 'وضع المشرف مفعل — يمكنك تعديل وحذف جميع التعليقات';
       } else {
         supervisorBtn.classList.remove('unlocked');
         supervisorBtn.innerHTML = '<i class="fa-solid fa-user-shield"></i> للمشرف فقط';
         supervisorStatus.classList.remove('active');
-        supervisorStatus.textContent = 'وضع الزائر العادي';
+        supervisorStatus.textContent = 'يمكنك تعديل وحذف تعليقاتك الخاصة من هذا الجهاز';
       }
       renderReviews();
     }
@@ -1074,6 +1124,8 @@
       }
 
       reviews.forEach((item) => {
+        const canManage = isSupervisor || isOwnReview(item);
+
         const card = document.createElement('div');
         card.className = 'review-card';
 
@@ -1086,6 +1138,13 @@
         nameSpan.className = 'patient-name';
         nameSpan.textContent = item.name;
 
+        if (isOwnReview(item)) {
+          const ownBadge = document.createElement('span');
+          ownBadge.className = 'own-badge';
+          ownBadge.textContent = 'تعليقك';
+          nameSpan.appendChild(ownBadge);
+        }
+
         const starsSpan = document.createElement('span');
         starsSpan.className = 'stars';
         starsSpan.innerHTML = renderStarsDisplay(item.rating);
@@ -1094,7 +1153,7 @@
         metaDiv.appendChild(starsSpan);
         header.appendChild(metaDiv);
 
-        if (isSupervisor) {
+        if (canManage) {
           const actionsDiv = document.createElement('div');
           actionsDiv.className = 'review-actions';
 
@@ -1134,6 +1193,7 @@
             closeAllMenus();
             const updated = getReviews().filter((r) => r.id !== item.id);
             saveReviews(updated);
+            removeMyReviewId(item.id);
             renderReviews();
           });
 
@@ -1210,15 +1270,18 @@
 
       if (!name || !comment) return;
 
+      const reviewId = Date.now().toString();
       const newReview = {
-        id: Date.now().toString(),
+        id: reviewId,
         name,
         comment,
-        rating: selectedRating
+        rating: selectedRating,
+        authorDeviceId: currentDeviceId
       };
 
       const updated = [newReview, ...getReviews()];
       saveReviews(updated);
+      addMyReviewId(reviewId);
       renderReviews();
 
       commentForm.reset();
