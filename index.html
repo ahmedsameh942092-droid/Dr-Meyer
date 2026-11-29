@@ -400,6 +400,53 @@
       background-color: #ffffff;
     }
 
+    .reviews-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .supervisor-status {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      background-color: #f1f5f9;
+      padding: 8px 14px;
+      border-radius: 50px;
+    }
+
+    .supervisor-status.active {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .btn-supervisor {
+      background-color: #023e8a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .btn-supervisor:hover {
+      background-color: #0077b6;
+      transform: translateY(-1px);
+    }
+
+    .btn-supervisor.unlocked {
+      background-color: #15803d;
+    }
+
     .reviews-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -408,6 +455,7 @@
     }
 
     .review-card {
+      position: relative;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 18px;
@@ -417,7 +465,8 @@
     .review-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
@@ -425,6 +474,8 @@
       font-weight: 700;
       color: #0f172a;
       font-size: 16px;
+      display: block;
+      margin-bottom: 4px;
     }
 
     .stars {
@@ -432,9 +483,118 @@
       font-size: 14px;
     }
 
+    .stars .fa-regular {
+      color: #cbd5e1;
+    }
+
+    .review-actions {
+      position: relative;
+    }
+
+    .dots-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dots-btn:hover {
+      background-color: #e0f2fe;
+      color: #023e8a;
+    }
+
+    .dots-menu {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      min-width: 155px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 25;
+      display: none;
+    }
+
+    .dots-menu.open {
+      display: block;
+    }
+
+    .dots-menu button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: right;
+      transition: background-color 0.2s ease;
+    }
+
+    .dots-menu button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .dots-menu button.delete-option {
+      color: #dc2626;
+    }
+
+    .dots-menu button.delete-option:hover {
+      background-color: #fef2f2;
+    }
+
     .review-text {
       color: #475569;
       font-size: 14.5px;
+      word-break: break-word;
+    }
+
+    .edit-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-save-edit {
+      background-color: #0077b6;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel-edit {
+      background-color: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .comment-box {
@@ -451,6 +611,44 @@
       font-size: 20px;
       font-weight: 700;
       margin-bottom: 16px;
+    }
+
+    .rating-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .rating-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .star-buttons {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .star-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      color: #cbd5e1;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .star-btn.selected,
+    .star-btn:hover {
+      color: #f59e0b;
+      border-color: #f59e0b;
+      transform: scale(1.06);
     }
 
     .form-group {
@@ -719,7 +917,14 @@
         </p>
       </div>
 
-      <!-- الحاوية التي كانت ناقصة -->
+      <div class="reviews-toolbar">
+        <span id="supervisorStatus" class="supervisor-status">وضع الزائر العادي</span>
+        <button type="button" id="supervisorBtn" class="btn-supervisor">
+          <i class="fa-solid fa-user-shield"></i>
+          للمشرف فقط
+        </button>
+      </div>
+
       <div id="reviewsList" class="reviews-grid"></div>
 
       <div class="comment-box">
@@ -728,6 +933,19 @@
           <div class="form-group">
             <input type="text" id="patientNameInput" class="form-control" placeholder="اكتب اسمك" required>
           </div>
+
+          <div class="rating-picker">
+            <span class="rating-label">اختر التقييم:</span>
+            <div id="starPicker" class="star-buttons" role="radiogroup" aria-label="تقييم النجوم">
+              <button type="button" class="star-btn selected" data-rating="1" aria-label="نجمة واحدة"><i class="fa-solid fa-star"></i></button>
+              <button type="button" class="star-btn selected" data-rating="2" aria-label="نجمتان"><i class="fa-solid fa-star"></i></button>
+              <button type="button" class="star-btn selected" data-rating="3" aria-label="3 نجوم"><i class="fa-solid fa-star"></i></button>
+              <button type="button" class="star-btn selected" data-rating="4" aria-label="4 نجوم"><i class="fa-solid fa-star"></i></button>
+              <button type="button" class="star-btn selected" data-rating="5" aria-label="5 نجوم"><i class="fa-solid fa-star"></i></button>
+            </div>
+            <span id="ratingText" class="rating-label">(5 من 5 نجوم)</span>
+          </div>
+
           <div class="form-group">
             <textarea id="patientCommentInput" class="form-control" placeholder="اكتب تعليقك أو تجربتك مع العيادة..." required></textarea>
           </div>
@@ -741,64 +959,248 @@
   </section>
 
   <script>
+    const SUPERVISOR_CODE = 'Ahmed sameh.html';
+    const REVIEWS_KEY = 'dr_mayer_reviews_v2';
+    const SUPERVISOR_KEY = 'dr_mayer_supervisor_unlocked';
+
     const commentForm = document.getElementById('commentForm');
     const reviewsList = document.getElementById('reviewsList');
-    const STORAGE_KEY = 'dr_mayer_reviews_v1';
+    const supervisorBtn = document.getElementById('supervisorBtn');
+    const supervisorStatus = document.getElementById('supervisorStatus');
+    const starButtons = Array.from(document.querySelectorAll('#starPicker .star-btn'));
+    const ratingText = document.getElementById('ratingText');
 
-    function createReviewCard(name, comment) {
-      const card = document.createElement('div');
-      card.className = 'review-card';
+    let selectedRating = 5;
+    let isSupervisor = sessionStorage.getItem(SUPERVISOR_KEY) === 'true';
 
-      const header = document.createElement('div');
-      header.className = 'review-header';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'patient-name';
-      nameSpan.textContent = name;
-
-      const starsSpan = document.createElement('span');
-      starsSpan.className = 'stars';
-      starsSpan.innerHTML =
-        '<i class="fa-solid fa-star"></i>' +
-        '<i class="fa-solid fa-star"></i>' +
-        '<i class="fa-solid fa-star"></i>' +
-        '<i class="fa-solid fa-star"></i>' +
-        '<i class="fa-solid fa-star"></i>';
-
-      const textP = document.createElement('p');
-      textP.className = 'review-text';
-      textP.textContent = `"${comment}"`;
-
-      header.appendChild(nameSpan);
-      header.appendChild(starsSpan);
-      card.appendChild(header);
-      card.appendChild(textP);
-
-      return card;
+    function updateStarPickerUI(rating) {
+      selectedRating = rating;
+      starButtons.forEach((btn) => {
+        const btnRating = Number(btn.dataset.rating);
+        btn.classList.toggle('selected', btnRating <= rating);
+      });
+      ratingText.textContent = `(${rating} من 5 نجوم)`;
     }
 
-    function loadSavedReviews() {
+    starButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        updateStarPickerUI(Number(btn.dataset.rating));
+      });
+    });
+
+    function getReviews() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        saved.forEach((item) => {
-          reviewsList.appendChild(createReviewCard(item.name, item.comment));
-        });
+        return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '[]');
       } catch (err) {
-        console.error('تعذر قراءة التعليقات المحفوظة:', err);
+        console.error('خطأ في قراءة التعليقات:', err);
+        return [];
       }
     }
 
-    function saveReview(name, comment) {
+    function saveReviews(reviews) {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        saved.unshift({ name, comment });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
       } catch (err) {
-        console.error('تعذر حفظ التعليق:', err);
+        console.error('خطأ في حفظ التعليقات:', err);
       }
     }
 
-    loadSavedReviews();
+    function renderStarsDisplay(rating) {
+      const safeRating = Math.min(5, Math.max(1, Number(rating) || 5));
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += i <= safeRating
+          ? '<i class="fa-solid fa-star"></i>'
+          : '<i class="fa-regular fa-star"></i>';
+      }
+      return html;
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.dots-menu.open').forEach((menu) => {
+        menu.classList.remove('open');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.review-actions')) {
+        closeAllMenus();
+      }
+    });
+
+    function updateSupervisorUI() {
+      if (isSupervisor) {
+        supervisorBtn.classList.add('unlocked');
+        supervisorBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> خروج من وضع المشرف';
+        supervisorStatus.classList.add('active');
+        supervisorStatus.textContent = 'وضع المشرف مفعل — يمكنك تعديل وحذف أي تعليق';
+      } else {
+        supervisorBtn.classList.remove('unlocked');
+        supervisorBtn.innerHTML = '<i class="fa-solid fa-user-shield"></i> للمشرف فقط';
+        supervisorStatus.classList.remove('active');
+        supervisorStatus.textContent = 'وضع الزائر العادي';
+      }
+      renderReviews();
+    }
+
+    supervisorBtn.addEventListener('click', () => {
+      if (isSupervisor) {
+        isSupervisor = false;
+        sessionStorage.removeItem(SUPERVISOR_KEY);
+        updateSupervisorUI();
+        return;
+      }
+
+      const enteredCode = prompt('أدخل كود المشرف:');
+      if (enteredCode === null) return;
+
+      if (enteredCode.trim() === SUPERVISOR_CODE) {
+        isSupervisor = true;
+        sessionStorage.setItem(SUPERVISOR_KEY, 'true');
+        alert('تم تفعيل وضع المشرف بنجاح.');
+        updateSupervisorUI();
+      } else {
+        alert('كود المشرف غير صحيح.');
+      }
+    });
+
+    function renderReviews() {
+      const reviews = getReviews();
+      reviewsList.innerHTML = '';
+
+      if (!reviews.length) {
+        reviewsList.innerHTML = '<p style="color:#64748b; grid-column: 1 / -1; text-align:center;">لا توجد تعليقات بعد. كن أول من يشارك تجربته.</p>';
+        return;
+      }
+
+      reviews.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'review-card';
+
+        const header = document.createElement('div');
+        header.className = 'review-header';
+
+        const metaDiv = document.createElement('div');
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'patient-name';
+        nameSpan.textContent = item.name;
+
+        const starsSpan = document.createElement('span');
+        starsSpan.className = 'stars';
+        starsSpan.innerHTML = renderStarsDisplay(item.rating);
+
+        metaDiv.appendChild(nameSpan);
+        metaDiv.appendChild(starsSpan);
+        header.appendChild(metaDiv);
+
+        if (isSupervisor) {
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'review-actions';
+
+          const dotsBtn = document.createElement('button');
+          dotsBtn.type = 'button';
+          dotsBtn.className = 'dots-btn';
+          dotsBtn.setAttribute('aria-label', 'خيارات التعليق');
+          dotsBtn.innerHTML = '<i class="fa-solid fa-ellipsis-vertical"></i>';
+
+          const menuDiv = document.createElement('div');
+          menuDiv.className = 'dots-menu';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.innerHTML = '<i class="fa-regular fa-pen-to-square"></i> تعديل الرسالة';
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'delete-option';
+          deleteBtn.innerHTML = '<i class="fa-regular fa-trash-can"></i> حذف الرسالة';
+
+          dotsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const alreadyOpen = menuDiv.classList.contains('open');
+            closeAllMenus();
+            if (!alreadyOpen) {
+              menuDiv.classList.add('open');
+            }
+          });
+
+          editBtn.addEventListener('click', () => {
+            closeAllMenus();
+            openEditBox(card, item.id);
+          });
+
+          deleteBtn.addEventListener('click', () => {
+            closeAllMenus();
+            const updated = getReviews().filter((r) => r.id !== item.id);
+            saveReviews(updated);
+            renderReviews();
+          });
+
+          menuDiv.appendChild(editBtn);
+          menuDiv.appendChild(deleteBtn);
+          actionsDiv.appendChild(dotsBtn);
+          actionsDiv.appendChild(menuDiv);
+          header.appendChild(actionsDiv);
+        }
+
+        const textP = document.createElement('p');
+        textP.className = 'review-text';
+        textP.textContent = `"${item.comment}"`;
+
+        card.appendChild(header);
+        card.appendChild(textP);
+        reviewsList.appendChild(card);
+      });
+    }
+
+    function openEditBox(card, reviewId) {
+      if (card.querySelector('.edit-box')) return;
+
+      const reviews = getReviews();
+      const target = reviews.find((r) => r.id === reviewId);
+      if (!target) return;
+
+      const editBox = document.createElement('div');
+      editBox.className = 'edit-box';
+
+      const textarea = document.createElement('textarea');
+      textarea.className = 'form-control';
+      textarea.value = target.comment;
+
+      const actions = document.createElement('div');
+      actions.className = 'edit-actions';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn-save-edit';
+      saveBtn.textContent = 'حفظ التعديل';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn-cancel-edit';
+      cancelBtn.textContent = 'إلغاء';
+
+      saveBtn.addEventListener('click', () => {
+        const newText = textarea.value.trim();
+        if (!newText) return;
+        const updated = getReviews().map((r) =>
+          r.id === reviewId ? { ...r, comment: newText } : r
+        );
+        saveReviews(updated);
+        renderReviews();
+      });
+
+      cancelBtn.addEventListener('click', () => {
+        editBox.remove();
+      });
+
+      actions.appendChild(saveBtn);
+      actions.appendChild(cancelBtn);
+      editBox.appendChild(textarea);
+      editBox.appendChild(actions);
+      card.appendChild(editBox);
+    }
 
     commentForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -808,11 +1210,22 @@
 
       if (!name || !comment) return;
 
-      const card = createReviewCard(name, comment);
-      reviewsList.prepend(card);
-      saveReview(name, comment);
+      const newReview = {
+        id: Date.now().toString(),
+        name,
+        comment,
+        rating: selectedRating
+      };
+
+      const updated = [newReview, ...getReviews()];
+      saveReviews(updated);
+      renderReviews();
+
       commentForm.reset();
+      updateStarPickerUI(5);
     });
+
+    updateSupervisorUI();
   </script>
 
 </body>
