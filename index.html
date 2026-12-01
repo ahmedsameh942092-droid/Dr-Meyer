@@ -962,17 +962,15 @@
             <i class="fa-regular fa-paper-plane"></i>
             إرسال التعليق
           </button>
-          <p id="syncNote" class="sync-note">تم حفظ التعليق في المستودع بنجاح، وقد يستغرق ظهوره للزوار الجدد بضع ثوانٍ حتى يكتمل تحديث GitHub.</p>
+          <p id="syncNote" class="sync-note">تم حفظ التعليق في قاعدة البيانات بنجاح وهو ظاهر للجميع الآن.</p>
         </form>
       </div>
     </div>
   </section>
 
   <script>
-    const GITHUB_OWNER = 'ahmedsameh942092-droid';
-    const GITHUB_REPO = 'Dr-Meyer';
-    const GITHUB_FILE_PATH = 'reviews.json';
-    const GITHUB_TOKEN = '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';
+    const FIREBASE_DB_URL = 'https://dr-meyer-default-rtdb.firebaseio.com';
+    const REVIEWS_ENDPOINT = `${FIREBASE_DB_URL.replace(/\/+$/, '')}/reviews.json`;
 
     const SUPERVISOR_CODE = 'Ahmed sameh.html';
     const MY_REVIEWS_KEY = 'dr_mayer_my_review_ids_v1';
@@ -1067,79 +1065,69 @@
       }
     });
 
-    function utf8ToBase64(str) {
-      return btoa(unescape(encodeURIComponent(str)));
+    function ensureDbConfigured() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('PUT_YOUR_FIREBASE_DB_URL_HERE')) {
+        throw new Error('يرجى وضع رابط قاعدة بيانات Firebase في FIREBASE_DB_URL أولاً.');
+      }
     }
 
-    function base64ToUtf8(base64) {
-      return decodeURIComponent(escape(atob(base64.replace(/\n/g, ''))));
-    }
-
-    async function fetchGithubReviewsFile() {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}?t=${Date.now()}`;
-      const headers = {
-        'Accept': 'application/vnd.github+json'
-      };
-      if (GITHUB_TOKEN && !GITHUB_TOKEN.startsWith('PUT_YOUR')) {
-        headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`;
-      }
-
-      const res = await fetch(apiUrl, { headers, cache: 'no-store' });
-      if (res.status === 404) {
-        return { reviews: [], sha: null };
-      }
+    async function fetchReviewsFromFirebase() {
+      ensureDbConfigured();
+      const res = await fetch(`${REVIEWS_ENDPOINT}?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) {
-        throw new Error(`GitHub API Error: ${res.status}`);
+        throw new Error(`Firebase Error: ${res.status}`);
       }
-
       const data = await res.json();
-      const decoded = base64ToUtf8(data.content || '');
-      const parsed = JSON.parse(decoded || '[]');
-      return {
-        reviews: Array.isArray(parsed) ? parsed : [],
-        sha: data.sha
-      };
+      if (!data) return [];
+      return Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => Number(b.createdAt || b.id || 0) - Number(a.createdAt || a.id || 0));
     }
 
-    async function saveGithubReviewsFile(updatedReviews, sha, commitMessage) {
-      if (!GITHUB_TOKEN || GITHUB_TOKEN.startsWith('PUT_YOUR')) {
-        throw new Error('لم يتم وضع GitHub Token بعد');
-      }
-
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
-      const body = {
-        message: commitMessage,
-        content: utf8ToBase64(JSON.stringify(updatedReviews, null, 2))
-      };
-      if (sha) {
-        body.sha = sha;
-      }
-
-      const res = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: {
-          'Accept': 'application/vnd.github+json',
-          'Authorization': `Bearer ${GITHUB_TOKEN}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
+    async function createReviewInFirebase(reviewObj) {
+      ensureDbConfigured();
+      const res = await fetch(REVIEWS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewObj)
       });
-
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `فشل الحفظ: ${res.status}`);
+        throw new Error(`فشل إضافة التعليق (${res.status})`);
+      }
+      const result = await res.json();
+      return result.name;
+    }
+
+    async function updateReviewInFirebase(reviewId, newComment) {
+      ensureDbConfigured();
+      const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/reviews/${reviewId}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ comment: newComment })
+      });
+      if (!res.ok) {
+        throw new Error(`فشل تعديل التعليق (${res.status})`);
       }
     }
 
-    async function loadReviewsFromGithub() {
+    async function deleteReviewInFirebase(reviewId) {
+      ensureDbConfigured();
+      const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/reviews/${reviewId}.json`, {
+        method: 'DELETE'
+      });
+      if (!res.ok) {
+        throw new Error(`فشل حذف التعليق (${res.status})`);
+      }
+    }
+
+    async function loadReviews() {
       reviewsList.innerHTML = '<p style="color:#64748b; grid-column: 1 / -1; text-align:center;">جاري تحميل التعليقات...</p>';
       try {
-        const { reviews } = await fetchGithubReviewsFile();
-        currentReviews = reviews;
+        currentReviews = await fetchReviewsFromFirebase();
         renderReviews();
       } catch (err) {
         console.error(err);
-        reviewsList.innerHTML = '<p style="color:#dc2626; grid-column: 1 / -1; text-align:center;">تعذر تحميل التعليقات حالياً. تأكد من إعدادات المستودع والتوكن.</p>';
+        reviewsList.innerHTML = `<p style="color:#dc2626; grid-column: 1 / -1; text-align:center;">${err.message}</p>`;
       }
     }
 
@@ -1256,11 +1244,9 @@
           deleteBtn.addEventListener('click', async () => {
             closeAllMenus();
             try {
-              const { reviews, sha } = await fetchGithubReviewsFile();
-              const updated = reviews.filter((r) => r.id !== item.id);
-              await saveGithubReviewsFile(updated, sha, `Delete review ${item.id}`);
+              await deleteReviewInFirebase(item.id);
               removeMyReviewId(item.id);
-              currentReviews = updated;
+              currentReviews = currentReviews.filter((r) => r.id !== item.id);
               renderReviews();
             } catch (err) {
               console.error(err);
@@ -1317,12 +1303,10 @@
         saveBtn.disabled = true;
         saveBtn.textContent = 'جاري الحفظ...';
         try {
-          const { reviews, sha } = await fetchGithubReviewsFile();
-          const updated = reviews.map((r) =>
+          await updateReviewInFirebase(reviewId, newText);
+          currentReviews = currentReviews.map((r) =>
             r.id === reviewId ? { ...r, comment: newText } : r
           );
-          await saveGithubReviewsFile(updated, sha, `Edit review ${reviewId}`);
-          currentReviews = updated;
           renderReviews();
         } catch (err) {
           console.error(err);
@@ -1356,21 +1340,20 @@
       syncNote.style.display = 'none';
 
       try {
-        const { reviews, sha } = await fetchGithubReviewsFile();
-        const reviewId = Date.now().toString();
-        const newReview = {
-          id: reviewId,
+        const createdAt = Date.now();
+        const newReviewData = {
           name,
           comment,
           rating: selectedRating,
-          authorDeviceId: currentDeviceId
+          authorDeviceId: currentDeviceId,
+          createdAt
         };
 
-        const updated = [newReview, ...reviews];
-        await saveGithubReviewsFile(updated, sha, `Add review by ${name}`);
+        const generatedId = await createReviewInFirebase(newReviewData);
+        const fullReview = { id: generatedId, ...newReviewData };
 
-        addMyReviewId(reviewId);
-        currentReviews = updated;
+        addMyReviewId(generatedId);
+        currentReviews = [fullReview, ...currentReviews];
         renderReviews();
 
         commentForm.reset();
@@ -1386,7 +1369,7 @@
     });
 
     updateSupervisorUI();
-    loadReviewsFromGithub();
+    loadReviews();
   </script>
 </body>
 </html>
